@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f2e8">
+  <meta name="description" content="Read a GitHub Actions cache restore log, see the evidence, and copy a receipt. Runs entirely in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Cache Receipt · GitHub Actions log reader</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#log-excerpt">Skip to log input</a>
+  <header class="site-header shell">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Cache Receipt</a>
+    <a class="source-link" href="https://github.com/vxxqv/cache-receipt">Source &amp; CLI <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="intro-heading">
+      <h1 id="intro-heading">See what the cache step did.</h1>
+      <p>Turn one GitHub Actions restore-step log into an outcome, a key comparison, and the lines behind it.</p>
+      <p class="privacy-note"><span aria-hidden="true"></span>Files and pasted logs stay in this browser.</p>
+    </section>
+
+    <div class="workbench">
+      <form class="editor" id="log-form" novalidate>
+        <div class="panel-heading">
+          <h2>Restore-step log</h2>
+        </div>
+        <fieldset class="samples" id="examples">
+          <legend>Synthetic examples</legend>
+          <button type="button" data-sample="fallback" aria-pressed="false">Fallback restore</button>
+          <button type="button" data-sample="lookup" aria-pressed="false">Lookup only</button>
+          <button type="button" data-sample="miss" aria-pressed="false">Reported miss</button>
+          <button type="button" data-sample="failure" aria-pressed="false">Restore failed</button>
+        </fieldset>
+        <label for="log-excerpt">Log excerpt</label>
+        <textarea id="log-excerpt" spellcheck="false" autocapitalize="off" autocomplete="off" rows="7" placeholder="Paste the log from one actions/cache restore step…" aria-describedby="input-limit" required></textarea>
+        <div class="file-row">
+          <button type="button" class="subtle-button" id="open-file">Open log file</button>
+          <input type="file" id="log-file" accept=".log,.txt,text/plain" aria-label="Log file" hidden>
+          <span class="input-limit" id="input-limit"></span>
+        </div>
+
+        <label class="key-label" for="primary-key">Resolved primary key <span>Optional</span></label>
+        <input id="primary-key" type="text" spellcheck="false" autocapitalize="off" autocomplete="off"
+          placeholder="npm-linux-abc2" aria-describedby="key-help">
+        <p class="field-help" id="key-help">Use the actual key passed to the action after expressions resolve.</p>
+        <p class="form-error" id="entry-error" role="alert" hidden></p>
+        <div class="submit-row"><button class="primary-button" type="submit">Analyze log <span aria-hidden="true">→</span></button></div>
+        <noscript><p>Enable JavaScript for local analysis, or use the CLI from the project repository.</p></noscript>
+      </form>
+
+      <section class="receipt" id="receipt" aria-labelledby="receipt-heading">
+        <div class="panel-heading receipt-heading">
+          <h2 id="receipt-heading">Receipt</h2>
+          <button type="button" class="copy-button" id="copy-receipt" disabled>Copy JSON</button>
+        </div>
+        <p class="receipt-source" id="receipt-source" hidden></p>
+        <p class="empty-receipt" id="pending-receipt">Analyze a restore-step log to see the receipt.</p>
+        <div id="receipt-content" hidden>
+          <div class="verdict" id="verdict" data-tone="neutral">
+            <span class="verdict-mark" aria-hidden="true"></span>
+            <div>
+              <h3 id="outcome" tabindex="-1"></h3>
+              <p id="outcome-detail"></p>
+            </div>
+          </div>
+
+          <dl class="receipt-keys">
+            <div><dt>Key match</dt><dd id="key-match"></dd></div>
+            <div><dt>Primary key</dt><dd id="shown-primary"></dd></div>
+            <div><dt>Matched key</dt><dd id="shown-matched"></dd></div>
+          </dl>
+
+          <div class="evidence">
+            <h3>Recognized evidence</h3>
+            <ul id="evidence-lines"></ul>
+            <p id="no-evidence" hidden>No supported evidence lines in this excerpt.</p>
+            <p id="evidence-limit" hidden>The receipt displays the first recognized evidence lines up to its limit.</p>
+          </div>
+          <p class="share-note">Review the included cache keys before sharing this receipt.</p>
+        </div>
+        <label class="fallback-label" for="copy-fallback" id="copy-fallback-label" hidden>Receipt JSON</label>
+        <textarea id="copy-fallback" readonly rows="5" hidden></textarea>
+        <p class="copy-status" id="copy-status" role="status"></p>
+      </section>
+    </div>
+
+    <details class="scope">
+      <summary>What a receipt can tell you</summary>
+      <p>The receipt describes recognized messages in one restore step. The action’s <code>cache-hit</code> output and the reason a cache entry was unavailable need separate evidence.</p>
+      <p>Use the <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#cache-key-matching">cache matching reference</a> to check branch scope, cache versions, and restore keys.</p>
+    </details>
+    <p class="sr-only" id="receipt-announcement" role="status"></p>
+  </main>
+</body>
+</html>
