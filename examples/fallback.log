@@ -1,0 +1,6 @@
+2026-01-01T00:00:00.0000000Z ##[group]Run actions/cache/restore@v6
+2026-01-01T00:00:00.0100000Z ##[endgroup]
+2026-01-01T00:00:00.0200000Z Cache hit for restore-key: cache-receipt-linux-old
+2026-01-01T00:00:00.0300000Z Cache Size: ~1 MB (1048576 B)
+2026-01-01T00:00:00.0400000Z Cache restored successfully
+2026-01-01T00:00:00.0500000Z Cache restored from key: cache-receipt-linux-old
