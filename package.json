@@ -1,0 +1,12 @@
+{
+  "name": "cache-receipt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Distinguish restored, lookup-only, missed, and failed GitHub Actions cache attempts from one local log excerpt.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "cache-receipt": "bin/cache-receipt.mjs" },
+  "scripts": { "test": "node --test" },
+  "files": ["bin/", "web/receipt.mjs", "examples/"]
+}
