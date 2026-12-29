@@ -1,3 +1,4 @@
+import { compareReceipts, snapshot, changeLabels } from "./compare.mjs";
 import { analyzeCacheLog, MAX_LOG_BYTES } from "./receipt.mjs";
 
 const sampleBanner = "##[group]Run actions/cache/restore@v6";
@@ -48,6 +49,38 @@ const sampleButtons = [...document.querySelectorAll("[data-sample]")];
 const fileLimit = new Intl.NumberFormat("en").format(MAX_LOG_BYTES / 1024) + " KiB";
 const encoder = new TextEncoder();
 let currentReceipt = null;
+let baseline = null;
+let awaitingSecond = false;
+let comparison = null;
+
+function refreshComparison() {
+  resetCopy();
+  comparison = baseline && !awaitingSecond ? compareReceipts(baseline, currentReceipt) : null;
+  id("copy-receipt").disabled = awaitingSecond;
+  text("copy-receipt", baseline ? "Copy comparison" : "Copy JSON");
+  text("sharing", baseline ? "Comparison JSON omits keys and log excerpts."
+    : "Review the included cache keys before sharing this receipt.");
+  id("pin").hidden = Boolean(baseline);
+  id("unpin").hidden = !baseline;
+  const describe = (entry) => outcomes[entry.outcome][0] + " (" + matchLabels[entry.match] + ")";
+  text("comparison-status", comparison
+    ? describe(baseline) + " → " + describe(currentReceipt) + ". " + changeLabels[comparison.change] + "."
+    : "Pin this result, then analyze a second log.");
+}
+
+id("pin").addEventListener("click", () => {
+  baseline = snapshot(currentReceipt);
+  awaitingSecond = true;
+  refreshComparison();
+  text("comparison-status", "Baseline pinned. Choose another example or analyze the next log to compare.");
+  id("unpin").focus();
+});
+id("unpin").addEventListener("click", () => {
+  baseline = null;
+  awaitingSecond = false;
+  refreshComparison();
+  id("pin").focus();
+});
 let currentSample = "";
 let keyFromSample = false;
 let sourceLabel = "Pasted or edited log";
@@ -76,6 +109,7 @@ function resetCopy() {
 
 function invalidateReceipt(message) {
   currentReceipt = null;
+  comparison = null;
   resetCopy();
   id("copy-receipt").disabled = true;
   id("receipt-source").hidden = true;
@@ -98,7 +132,8 @@ function evidenceItem({ line, text: message }) {
 
 function showReceipt(receipt, focus, announce) {
   currentReceipt = receipt;
-  resetCopy();
+  awaitingSecond = false;
+  refreshComparison();
   const [title, description, tone] = outcomes[receipt.outcome];
   id("verdict").dataset.tone = tone;
   text("outcome", title);
@@ -184,22 +219,23 @@ async function loadFile(file) {
 }
 
 async function copyReceipt() {
-  const receipt = currentReceipt;
+  const receipt = comparison ?? currentReceipt;
   if (!receipt) return;
   const json = JSON.stringify(receipt, null, 2) + "\n";
   resetCopy();
   try {
     await navigator.clipboard.writeText(json);
-    if (receipt === currentReceipt) text("copy-status", "Receipt copied.");
+    if (receipt === (comparison ?? currentReceipt)) text("copy-status", comparison ? "Comparison copied." : "Receipt copied.");
   } catch {
-    if (receipt !== currentReceipt) return;
+    if (receipt !== (comparison ?? currentReceipt)) return;
     const fallback = id("copy-fallback");
+    text("copy-fallback-label", comparison ? "Comparison JSON" : "Receipt JSON");
     id("copy-fallback-label").hidden = false;
     fallback.hidden = false;
     fallback.value = json;
     fallback.focus();
     fallback.select();
-    text("copy-status", "Copy the selected JSON to share the receipt.");
+    text("copy-status", "Copy the selected JSON to share this result.");
   }
 }
 
