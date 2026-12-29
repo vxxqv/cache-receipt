@@ -8,5 +8,5 @@
   "engines": { "node": ">=24" },
   "bin": { "cache-receipt": "bin/cache-receipt.mjs" },
   "scripts": { "test": "node --test" },
-  "files": ["bin/", "web/receipt.mjs", "web/compare.mjs", "examples/"]
+  "files": ["bin/", "web/receipt.mjs", "web/compare.mjs", "examples/", "docs/comparison.md", "CHANGELOG.md"]
 }
