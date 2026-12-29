@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { compareReceipts, changeLabels } from "../web/compare.mjs";
 import { createReadStream } from "node:fs";
 import { parseArgs } from "node:util";
 import { analyzeCacheLog, MAX_LOG_BYTES } from "../web/receipt.mjs";
@@ -10,7 +11,11 @@ Analyze a single GitHub Actions cache restore step. If no file is supplied,
 read UTF-8 from stdin. The optional primary key is the evaluated key from the
 workflow run. The receipt reports observations from the supplied excerpt.
 
-Exit status: 0 receipt generated, 2 invalid input or failed read.
+Compare two steps with --baseline FILE [--baseline-primary KEY].
+Comparison reports omit keys. --fail-on-loss exits 1 if a previous restore
+becomes a reported miss or a restore failure.
+
+Exit status: 0 report generated, 1 requested loss gate triggered, 2 input error.
 `;
 
 const outcomeLabels = {
@@ -63,6 +68,9 @@ try {
     allowPositionals: true,
     options: {
       primary: { type: "string" },
+      baseline: { type: "string" },
+      "baseline-primary": { type: "string" },
+      "fail-on-loss": { type: "boolean" },
       format: { type: "string", default: "text" },
       help: { type: "boolean", short: "h" },
     },
@@ -72,9 +80,26 @@ try {
   } else {
     if (positionals.length > 1) throw new Error("provide one step log file or use stdin");
     if (!["text", "json"].includes(values.format)) throw new Error("format must be text or json");
+    if (values.baseline === undefined && (values["baseline-primary"] !== undefined || values["fail-on-loss"])) {
+      throw new Error("--baseline-primary and --fail-on-loss require --baseline FILE");
+    }
+    let baseline;
+    if (values.baseline !== undefined) {
+      if (!values.baseline || values.baseline === "-") throw new Error("--baseline requires a file path");
+      baseline = analyzeCacheLog(await readLog(values.baseline), { primaryKey: values["baseline-primary"] });
+    }
     const log = await readLog(positionals[0] ?? "-");
     const receipt = analyzeCacheLog(log, { primaryKey: values.primary });
-    process.stdout.write(render(receipt, values.format));
+    if (baseline) {
+      const report = compareReceipts(baseline, receipt);
+      const describe = (entry) => outcomeLabels[entry.outcome] + " · " + entry.match;
+      process.stdout.write(values.format === "json" ? JSON.stringify(report, null, 2) + "\n"
+        : [changeLabels[report.change], "Baseline · " + describe(report.baseline),
+          "Current · " + describe(report.current)].join("\n") + "\n");
+      if (values["fail-on-loss"] && report.change === "restore_lost") process.exitCode = 1;
+    } else {
+      process.stdout.write(render(receipt, values.format));
+    }
   }
 } catch (error) {
   const message = JSON.stringify(error.message).slice(1, -1);

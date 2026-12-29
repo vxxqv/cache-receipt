@@ -25,4 +25,6 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --test
+      - name: Compare the packaged examples
+        run: node bin/cache-receipt.mjs --baseline examples/fallback.log --format=json examples/miss.log
       - uses: vxxqv/readme-media-check@bb34410d7a5c9ecfc6abf7cd4c9d2282ef03bdf6 # v0.3.0

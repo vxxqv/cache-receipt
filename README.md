@@ -36,6 +36,16 @@ With no file or with `-`, the CLI reads standard input. For example, this format
 node bin/cache-receipt.mjs --format json < cache-step.log
 ```
 
+## Compare two runs
+
+In the browser, choose **Fallback restore**, **Pin as baseline**, then **Reported miss**. Copy the comparison JSON to share the transition without either key. Clear the baseline to return to the full receipt.
+
+```sh
+node bin/cache-receipt.mjs --baseline examples/fallback.log --format=json examples/miss.log
+```
+
+This returns `restore_lost`. Add `--fail-on-loss` to exit 1 for that transition. Each excerpt has its own 1 MiB limit. See the [comparison guide](docs/comparison.md) for key matching and inconclusive results.
+
 ## Interpret the receipt
 
 | Outcome | What the excerpt shows |
@@ -50,6 +60,6 @@ node bin/cache-receipt.mjs --format json < cache-step.log
 
 The match is reported separately as `exact`, `fallback`, or `unknown`. A fallback-specific selection message is direct evidence of a fallback. To compare a key from a restore or lookup result, supply the resolved primary key from that run, including any hash or expression value. Some older v4 releases print the requested key in a generic selection message, so that line alone only establishes that a cache was selected. [Dependency caching reference](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#cache-key-matching)
 
-Line numbers start at 1 within the supplied excerpt. A receipt describes what a step reported. Use the action’s own `cache-hit` output for workflow conditions, and the run context and cache settings to investigate a miss. The CLI exits `0` for any valid receipt, including `unknown` and `ambiguous`, and `2` for invalid arguments or input.
+Line numbers start at 1 within the supplied excerpt. A receipt describes what a step reported. Use the action’s own `cache-hit` output for workflow conditions, and the run context and cache settings to investigate a miss. In single-log mode the CLI exits `0` for any valid receipt, including `unknown` and `ambiguous`, and `2` for invalid arguments or input.
 
 The CLI runs offline. The browser demo processes pasted text and selected files on your device. Review the key text included in a receipt before sharing it. For local development, run `node --test`.

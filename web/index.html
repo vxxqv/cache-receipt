@@ -21,7 +21,7 @@
   <main class="shell">
     <section class="intro" aria-labelledby="intro-heading">
       <h1 id="intro-heading">See what the cache step did.</h1>
-      <p>Turn one GitHub Actions restore-step log into an outcome, a key comparison, and the lines behind it.</p>
+      <p>Inspect one GitHub Actions cache step or compare two runs to see when a restore became a miss.</p>
       <p class="privacy-note"><span aria-hidden="true"></span>Files and pasted logs stay in this browser.</p>
     </section>
 
@@ -76,13 +76,22 @@
             <div><dt>Matched key</dt><dd id="shown-matched"></dd></div>
           </dl>
 
+          <section class="comparison" aria-labelledby="comparison-heading">
+            <h3 id="comparison-heading">Compare runs</h3>
+            <p id="comparison-status" role="status">Pin this result, then analyze a second log.</p>
+            <div id="comparison-controls">
+              <button type="button" id="pin" class="subtle-button">Pin as baseline</button>
+              <button type="button" id="unpin" class="subtle-button" hidden>Clear baseline</button>
+            </div>
+          </section>
+
           <div class="evidence">
             <h3>Recognized evidence</h3>
             <ul id="evidence-lines"></ul>
             <p id="no-evidence" hidden>No supported evidence lines in this excerpt.</p>
             <p id="evidence-limit" hidden>The receipt displays the first recognized evidence lines up to its limit.</p>
           </div>
-          <p class="share-note">Review the included cache keys before sharing this receipt.</p>
+          <p class="share-note" id="sharing">Review the included cache keys before sharing this receipt.</p>
         </div>
         <label class="fallback-label" for="copy-fallback" id="copy-fallback-label" hidden>Receipt JSON</label>
         <textarea id="copy-fallback" readonly rows="5" hidden></textarea>

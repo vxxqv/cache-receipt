@@ -54,6 +54,11 @@ button, a, summary { touch-action: manipulation; }
 .panel-heading h2 { margin: 0; font: 400 1.57rem/1.2 var(--serif); letter-spacing: -.04em; }
 .receipt-heading { margin: 0; padding-bottom: 10px; border-bottom: 1px dashed var(--control-edge); }
 
+.comparison { padding: 14px 16px; border-left: 3px solid var(--green); background: var(--green-soft); margin-block: 18px; }
+.comparison h3 { margin: 0; font: 600 1rem var(--sans); }
+#comparison-status { margin: 6px 0 11px; color: var(--green); font-size: .9rem; }
+#comparison-controls button { color: var(--green); border-color: var(--green); }
+
 .samples { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .samples legend { margin: 0 0 6px; padding: 0; color: var(--muted); font-size: .78rem; font-weight: 630; }
 .samples button, .copy-button, .subtle-button, .primary-button { min-height: 44px; border: 1px solid var(--control-edge); border-radius: 4px; padding: 7px 11px; background: var(--card); color: var(--ink); font-size: .8rem; font-weight: 680; }
